@@ -1,4 +1,5 @@
-﻿using ChatApp.Models;
+﻿using System.Net.Sockets;
+using ChatApp.Models;
 
 namespace ChatApp;
 using SocketIOClient;
@@ -17,18 +18,22 @@ class Program
     static async Task Main(string[] args)
     {
         Console.CursorTop++;
-        var newUser = new User("mikael");
+        Console.Write("Enter your name: ");
+        // var nameInput = Console.ReadLine();
+        var newUser = new User(Console.ReadLine());
+        
+        Console.Write("Enter channel you wanna join: ");
+        var channelInput = Console.ReadLine();
+        
         await SocketManager.Connect();
-        await SocketManager.ChannelConnect("general", newUser);
-        MessageFromUser.Messages.Add(new UserMessage("hejhejhej", newUser));
-        SocketManager.DisplayMessages("general");
+        await SocketManager.ChannelConnect(channelInput, newUser);
+        SocketManager.DisplayMessages(channelInput);
         while (true)
         {
-
             var input = Console.ReadLine();
             var message = new UserMessage(input, newUser);
-            await SocketManager.Send("general", message);
-            await SocketManager.DisplayMessages("general");
+            await SocketManager.Send(channelInput, message);
+            await SocketManager.DisplayMessages(channelInput);
         }
     }
 }
