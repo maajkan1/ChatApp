@@ -39,7 +39,7 @@ public class SocketManager
     {
         _client.On($"{channelName}.systemevents", async response =>
         {
-            var  userJoined = response.GetValue<UserEvents>();
+            var userJoined = response.GetValue<UserEvents>();
             Console.WriteLine($"{userJoined.Timestamp:HH:mm} {userJoined.Username}: {userJoined.Status}");
             Thread.Sleep(5000);
             await DisplayMessages(channelName);
@@ -63,16 +63,24 @@ public class SocketManager
 
     public static async Task DisplayMessages(string channelName)
     {
+        int width = 100;
+        string border = new string('═', width);
+
         Console.Clear();
-        Console.WriteLine($"==========ROOM:{channelName}=================");
-        foreach (var messages in MessageFromUser.Messages)
+        Console.WriteLine($"╔{border}╗");
+        Console.WriteLine($"║{($" Channel: {channelName}").PadRight(width)}║");
+        Console.WriteLine($"╠{border}╣");
+        
+        foreach (var messages in MessageFromUser.Messages.TakeLast(10))
         {
-            Console.WriteLine($"{messages.Timestamp:HH:mm} {messages.Username}: {messages.MessageText}");
-            
+            string formatted = $"{messages.Timestamp:HH:mm} {messages.Username}: {messages.MessageText}";
+            if (formatted.Length <= width)
+            {
+                Console.WriteLine($"║{formatted.PadRight(width)}║");
+            }
         }
-        Console.WriteLine("=================================");
+        
+        Console.WriteLine($"╚{border}╝");
+        Console.Write(" > ");
     }
-    
-
-
 }
