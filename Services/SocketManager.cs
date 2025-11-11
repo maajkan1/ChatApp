@@ -58,9 +58,7 @@ public class SocketManager
             Username = $"{user.Username}"
         } );
     }
-
-
-
+    
     public static async Task DisplayMessages(string channelName)
     {
         int width = 100;
@@ -79,7 +77,6 @@ public class SocketManager
                 Console.WriteLine($"║{formatted.PadRight(width)}║");
             }
         }
-        
         Console.WriteLine($"╚{border}╝");
         Console.Write(" > ");
     }
