@@ -1,8 +1,7 @@
-﻿using System.Net.Sockets;
+﻿
 using ChatApp.Models;
 
 namespace ChatApp;
-using SocketIOClient;
 using System;
 
 class Program
@@ -18,12 +17,13 @@ class Program
     static async Task Main(string[] args)
     {
         Console.CursorTop++;
+        JsonHandler.LoadHistory();
         Console.Write("Enter your name: ");
         // var nameInput = Console.ReadLine();
-        var newUser = new User(Console.ReadLine());
+        var newUser = new User(ConsoleUtils.ReadString());
         
         Console.Write("Enter channel you wanna join: ");
-        SocketManager.CurrentChannel = Console.ReadLine();
+        SocketManager.CurrentChannel = ConsoleUtils.ReadString();
         
         await SocketManager.Connect();
         await SocketManager.ChannelConnect(SocketManager.CurrentChannel, newUser);
@@ -34,13 +34,13 @@ class Program
             {
                 Console.WriteLine("Type /join channelName to chat");
             }
-            var input = Console.ReadLine();
-            if (input.StartsWith("/"))
+            var input = ConsoleUtils.ReadString();
+            if (input.StartsWith('/'))
             {
-                Commando.UserCommands(input, newUser);
+               await Commando.UserCommands(input, newUser);
                 continue;
             }  
-            if (!input.StartsWith("/") && SocketManager.CurrentChannel == null)
+            if (!input.StartsWith('/') && SocketManager.CurrentChannel == null)
             {
                 Console.Clear();
                 Console.WriteLine("Type /help for more commands.");
@@ -48,8 +48,13 @@ class Program
                 Console.ReadKey();
                 continue;
             }
-            var message = new UserMessage(input, newUser, SocketManager.CurrentChannel);
-            await SocketManager.Send(SocketManager.CurrentChannel, message);
+            
+            if (SocketManager.CurrentChannel != null)
+            {
+                var message = new UserMessage(input, newUser, SocketManager.CurrentChannel);
+                await SocketManager.Send(SocketManager.CurrentChannel, message);
+            }
+
             await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         }
     }

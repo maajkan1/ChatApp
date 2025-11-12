@@ -7,16 +7,17 @@ public class Commando
 {
     public static async Task UserCommands(string input, User user)
     {
-        
+
         if (input.StartsWith("/leave "))
         {
+            JsonHandler.SaveHistory();
             var leaveChannel = input.Substring(7).Trim();
             await SocketManager.ChannelDisconnect(leaveChannel, user);
             SocketManager.CurrentChannel = null;
             Console.Clear();
             return;
         }
-            
+
         if (input.StartsWith("/join "))
         {
             var joinChannel = input.Substring(6).Trim();
@@ -25,7 +26,7 @@ public class Commando
             Console.Clear();
             await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         }
-            
+
         if (input.StartsWith("/help"))
         {
             Console.Write($"Press any key to continue");
@@ -34,8 +35,29 @@ public class Commando
             Console.Clear();
             if (SocketManager.CurrentChannel != null)
             {
-               await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
+                await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
             }
+        }
+
+        if (input.StartsWith("/history"))
+        {
+            Console.Clear();
+            Console.WriteLine("What channel would you like to see the history on?");
+            var channel = ConsoleUtils.ReadString();
+
+            Console.WriteLine("And how many messages?");
+            var numberOfMessages = ConsoleUtils.ReadInt();
+
+            var result = MessageFromUser.GetMessageHistoryByChannel(numberOfMessages, channel);
+            Console.Clear();
+            Console.WriteLine($"=====HISTORY IN ROOM: {channel}========");
+            if (result.Count == 0)
+            {
+                Console.WriteLine($"{channel} was empty, are you sure you wrote the right channel?");
+            }
+    
+            foreach (var message in result)
+                Console.WriteLine(message);
         }
     }
 }
