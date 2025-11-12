@@ -35,10 +35,9 @@ class Program
                 Console.WriteLine("Type /join channelName to chat");
             }
             var input = Console.ReadLine();
-            if (input.StartsWith("/leave "))
+            if (input.StartsWith("/"))
             {
-               var newInput = input.Substring(7).Trim();
-                await SocketManager.ChannelDisconnect(newInput, newUser);
+                Commando.UserCommands(input, newUser);
                 continue;
             }
             var message = new UserMessage(input, newUser);
