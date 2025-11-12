@@ -90,7 +90,7 @@ public class SocketManager
 
         Console.Clear();
         Console.WriteLine($"╔{border}╗");
-        Console.WriteLine($"║{($" Channel: {channelName} ╠ Commands: /join <channel> ║ /leave <channel> ║ /history ║ /help ║ /exit ╣").PadRight(width)}║");
+        Console.WriteLine($"║{($" Channel: {channelName} ╠ Commands: /join <channel> ║ /leave <channel> ║ /history ║ /exit ╣").PadRight(width)}║");
         Console.WriteLine($"╠{border}╣");
         
         var filteredMessages = MessageFromUser.Messages
