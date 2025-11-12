@@ -3,6 +3,7 @@
 public class User
 {
     public string? Username { get; set; }
+    public static bool IsRunning = true;
 
     public User(string name)
     {

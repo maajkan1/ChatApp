@@ -59,5 +59,11 @@ public class Commando
             foreach (var message in result)
                 Console.WriteLine(message);
         }
+        if (input.StartsWith("/exit"))
+        {
+            JsonHandler.SaveHistory();
+            await SocketManager.ShutDown(user);
+            User.IsRunning = false;
+        }
     }
 }

@@ -29,7 +29,8 @@ class Program
         await SocketManager.Connect();
         await SocketManager.ChannelConnect(SocketManager.CurrentChannel, newUser);
         await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
-        while (true)
+        
+        while (User.IsRunning)
         {
             if (SocketManager.CurrentChannel == null)
             {
