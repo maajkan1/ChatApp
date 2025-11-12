@@ -18,12 +18,14 @@ public class SocketManager
 
         _client.OnConnected += (sender, args) =>
         {
-            Console.WriteLine("Connected");
+            Console.WriteLine("Connected to server");
+            Console.WriteLine("Loading...");
+            Thread.Sleep(1000);
         };
         
         _client.OnDisconnected += (sender, args) =>
         {
-            Console.WriteLine("Disconnected");
+            Console.WriteLine($"You disconnected from server...");
         };
         
         await  _client.ConnectAsync();
@@ -77,9 +79,8 @@ public class SocketManager
         } );
         _client.Off($"{channelName}.systemevents");
         _client.Off(channelName);
-        Console.WriteLine($"You disconnected from {channelName}");
+        Console.WriteLine($"You disconnected from {channelName}...");
         CurrentChannel = null;
-
     }
     
     public static async Task DisplayMessages(string channelName)
@@ -106,5 +107,19 @@ public class SocketManager
         }
         Console.WriteLine($"╚{border}╝");
         Console.Write(" > ");
+    }
+
+    public static async Task ShutDown(User user)
+    { 
+        if (_client.Connected)
+        {
+            await ChannelDisconnect(CurrentChannel, user);
+            Thread.Sleep(2000);
+            await _client.DisconnectAsync();
+            Thread.Sleep(2000);
+            _client.Dispose();
+        }
+        Console.WriteLine("Client shutting down...");
+        Thread.Sleep(2000);
     }
 }
