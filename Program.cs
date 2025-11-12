@@ -48,7 +48,7 @@ class Program
                 Console.ReadKey();
                 continue;
             }
-            var message = new UserMessage(input, newUser);
+            var message = new UserMessage(input, newUser, SocketManager.CurrentChannel);
             await SocketManager.Send(SocketManager.CurrentChannel, message);
             await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         }
