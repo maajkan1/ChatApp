@@ -12,7 +12,7 @@ public static class JsonHandler
         try
         {
             string historyToJson = JsonSerializer.Serialize(MessageFromUser.Messages, new JsonSerializerOptions());
-            
+            //File is created if no file exists.
             File.WriteAllText(FileName, historyToJson);
             Console.WriteLine($"History saved to: {FileName}");
         }
@@ -26,7 +26,7 @@ public static class JsonHandler
     {
         if (!File.Exists(FileName))
         {
-            Console.WriteLine("No file was found, will create a new one.");
+            Console.WriteLine("No file was found.");
             return;
         }
 

@@ -49,12 +49,13 @@ public class Commando
             var numberOfMessages = ConsoleUtils.ReadInt();
 
             var result = MessageFromUser.GetMessageHistoryByChannel(numberOfMessages, channel);
+            Console.Clear();
             Console.WriteLine($"=====HISTORY IN ROOM: {channel}========");
             if (result.Count == 0)
             {
                 Console.WriteLine($"{channel} was empty, are you sure you wrote the right channel?");
             }
-
+    
             foreach (var message in result)
                 Console.WriteLine(message);
         }
