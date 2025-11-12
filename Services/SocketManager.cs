@@ -33,6 +33,7 @@ public class SocketManager
     public static async Task Send(string currentChannel, UserMessage message)
     {
         await _client.EmitAsync(currentChannel, message);
+        message.ChannelName = currentChannel;
         MessageFromUser.Messages.Add(message);
     }
 
@@ -49,6 +50,7 @@ public class SocketManager
         _client.On(channelName, async response =>
         {
             var receivedMessage = response.GetValue<UserMessage>();
+            receivedMessage.ChannelName = channelName;
             MessageFromUser.Messages.Add(receivedMessage);
             await DisplayMessages(channelName);
         });
@@ -90,7 +92,11 @@ public class SocketManager
         Console.WriteLine($"║{($" Channel: {channelName}").PadRight(width)}║");
         Console.WriteLine($"╠{border}╣");
         
-        foreach (var messages in MessageFromUser.Messages.TakeLast(10))
+        var filteredMessages = MessageFromUser.Messages
+            .Where(m => m.ChannelName ==  channelName)
+            .TakeLast(10);
+        
+        foreach (var messages in filteredMessages)
         {
             string formatted = $"{messages.Timestamp:HH:mm} {messages.Username}: {messages.MessageText}";
             if (formatted.Length <= width)
