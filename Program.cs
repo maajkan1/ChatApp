@@ -39,6 +39,14 @@ class Program
             {
                 Commando.UserCommands(input, newUser);
                 continue;
+            }  
+            if (!input.StartsWith("/") && SocketManager.CurrentChannel == null)
+            {
+                Console.Clear();
+                Console.WriteLine("Type /help for more commands.");
+                Console.WriteLine("Press any key to continue");
+                Console.ReadKey();
+                continue;
             }
             var message = new UserMessage(input, newUser);
             await SocketManager.Send(SocketManager.CurrentChannel, message);
