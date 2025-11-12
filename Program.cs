@@ -23,17 +23,34 @@ class Program
         var newUser = new User(Console.ReadLine());
         
         Console.Write("Enter channel you wanna join: ");
-        var channelInput = Console.ReadLine();
+        SocketManager.CurrentChannel = Console.ReadLine();
         
         await SocketManager.Connect();
-        await SocketManager.ChannelConnect(channelInput, newUser);
-        SocketManager.DisplayMessages(channelInput);
+        await SocketManager.ChannelConnect(SocketManager.CurrentChannel, newUser);
+        await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         while (true)
         {
+            if (SocketManager.CurrentChannel == null)
+            {
+                Console.WriteLine("Type /join channelName to chat");
+            }
             var input = Console.ReadLine();
-            var message = new UserMessage(input, newUser);
-            await SocketManager.Send(channelInput, message);
-            await SocketManager.DisplayMessages(channelInput);
+            if (input.StartsWith("/"))
+            {
+                Commando.UserCommands(input, newUser);
+                continue;
+            }  
+            if (!input.StartsWith("/") && SocketManager.CurrentChannel == null)
+            {
+                Console.Clear();
+                Console.WriteLine("Type /help for more commands.");
+                Console.WriteLine("Press any key to continue");
+                Console.ReadKey();
+                continue;
+            }
+            var message = new UserMessage(input, newUser, SocketManager.CurrentChannel);
+            await SocketManager.Send(SocketManager.CurrentChannel, message);
+            await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         }
     }
 }

@@ -6,6 +6,7 @@ public class SocketManager
 {
     private static SocketIO _client;
     private static readonly string Path = "/sys25d";
+    public static string? CurrentChannel { get; set; }
 
     public static async Task Connect()
     {
@@ -32,6 +33,7 @@ public class SocketManager
     public static async Task Send(string currentChannel, UserMessage message)
     {
         await _client.EmitAsync(currentChannel, message);
+        message.ChannelName = currentChannel;
         MessageFromUser.Messages.Add(message);
     }
 
@@ -48,6 +50,7 @@ public class SocketManager
         _client.On(channelName, async response =>
         {
             var receivedMessage = response.GetValue<UserMessage>();
+            receivedMessage.ChannelName = channelName;
             MessageFromUser.Messages.Add(receivedMessage);
             await DisplayMessages(channelName);
         });
@@ -57,6 +60,26 @@ public class SocketManager
             Timestamp = DateTime.Now,
             Username = $"{user.Username}"
         } );
+    }
+    
+    public static async Task ChannelDisconnect(string channelName, User user)
+    {
+        if (CurrentChannel == null)
+        {
+            Console.WriteLine("The socket client is not connected.");
+            return;
+        }
+        await _client.EmitAsync($"{channelName}.systemevents", new UserEvents
+        {
+            Status = $"Disconnected",
+            Timestamp = DateTime.Now,
+            Username = $"{user.Username}"
+        } );
+        _client.Off($"{channelName}.systemevents");
+        _client.Off(channelName);
+        Console.WriteLine($"You disconnected from {channelName}");
+        CurrentChannel = null;
+
     }
     
     public static async Task DisplayMessages(string channelName)
@@ -69,7 +92,11 @@ public class SocketManager
         Console.WriteLine($"║{($" Channel: {channelName}").PadRight(width)}║");
         Console.WriteLine($"╠{border}╣");
         
-        foreach (var messages in MessageFromUser.Messages.TakeLast(10))
+        var filteredMessages = MessageFromUser.Messages
+            .Where(m => m.ChannelName ==  channelName)
+            .TakeLast(10);
+        
+        foreach (var messages in filteredMessages)
         {
             string formatted = $"{messages.Timestamp:HH:mm} {messages.Username}: {messages.MessageText}";
             if (formatted.Length <= width)
