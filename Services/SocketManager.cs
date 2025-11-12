@@ -6,6 +6,7 @@ public class SocketManager
 {
     private static SocketIO _client;
     private static readonly string Path = "/sys25d";
+    public static string? CurrentChannel { get; set; }
 
     public static async Task Connect()
     {
@@ -61,7 +62,7 @@ public class SocketManager
     
     public static async Task ChannelDisconnect(string channelName, User user)
     {
-        if (_client == null)
+        if (CurrentChannel == null)
         {
             Console.WriteLine("The socket client is not connected.");
             return;
@@ -72,8 +73,10 @@ public class SocketManager
             Timestamp = DateTime.Now,
             Username = $"{user.Username}"
         } );
+        _client.Off($"{channelName}.systemevents");
         _client.Off(channelName);
         Console.WriteLine($"You disconnected from {channelName}");
+        CurrentChannel = null;
 
     }
     

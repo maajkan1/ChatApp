@@ -23,17 +23,27 @@ class Program
         var newUser = new User(Console.ReadLine());
         
         Console.Write("Enter channel you wanna join: ");
-        var channelInput = Console.ReadLine();
+        SocketManager.CurrentChannel = Console.ReadLine();
         
         await SocketManager.Connect();
-        await SocketManager.ChannelConnect(channelInput, newUser);
-        SocketManager.DisplayMessages(channelInput);
+        await SocketManager.ChannelConnect(SocketManager.CurrentChannel, newUser);
+        await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         while (true)
         {
+            if (SocketManager.CurrentChannel == null)
+            {
+                Console.WriteLine("Type /join channelName to chat");
+            }
             var input = Console.ReadLine();
+            if (input.StartsWith("/leave "))
+            {
+               var newInput = input.Substring(7).Trim();
+                await SocketManager.ChannelDisconnect(newInput, newUser);
+                continue;
+            }
             var message = new UserMessage(input, newUser);
-            await SocketManager.Send(channelInput, message);
-            await SocketManager.DisplayMessages(channelInput);
+            await SocketManager.Send(SocketManager.CurrentChannel, message);
+            await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         }
     }
 }
