@@ -1,7 +1,8 @@
-﻿
+﻿using System.Net.Sockets;
 using ChatApp.Models;
 
 namespace ChatApp;
+using SocketIOClient;
 using System;
 
 class Program
