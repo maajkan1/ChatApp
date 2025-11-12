@@ -26,7 +26,7 @@ class Program
         Console.Write("Enter channel you wanna join: ");
         SocketManager.CurrentChannel = ConsoleUtils.ReadString();
         
-        await SocketManager.Connect();
+        await SocketManager.Connect(newUser);
         await SocketManager.ChannelConnect(SocketManager.CurrentChannel, newUser);
         await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         

@@ -65,5 +65,17 @@ public class Commando
             await SocketManager.ShutDown(user);
             User.IsRunning = false;
         }
+        
+        if (input.StartsWith("/dm "))
+        {
+            var whisperUser = input.Substring(4).Trim();
+            string[] split = whisperUser.Split(' ', 2);
+            var userS = split[0];
+            var messageS  = split[1];
+            
+            await SocketManager.ChannelConnect(userS, user);
+            var message = new UserMessage(messageS, user, SocketManager.CurrentChannel);
+            await SocketManager.Send(userS, message);
+        }
     }
 }

@@ -8,11 +8,31 @@ public class SocketManager
     private static readonly string Path = "/sys25d";
     public static string? CurrentChannel { get; set; }
 
-    public static async Task Connect()
+    public static async Task Connect(User user)
     {
         _client = new SocketIO("wss://api.leetcode.se", new SocketIOOptions
         {
             Path = "/sys25d"
+        });
+        
+        _client.On(user.Username, async response =>
+        {
+            if (CurrentChannel != user.Username)
+            {
+                var receivedMessage = response.GetValue<UserMessage>();
+                receivedMessage.ChannelName = user.Username;
+                MessageFromUser.Messages.Add(receivedMessage);
+                Console.WriteLine("You have a new direct message");
+                Console.WriteLine($"Type /join {user.Username} to see it.");
+            }
+            else
+            {
+                var receivedMessageInChat = response.GetValue<UserMessage>();
+
+            receivedMessageInChat.ChannelName = user.Username;
+            MessageFromUser.Messages.Add(receivedMessageInChat);
+            await DisplayMessages(CurrentChannel);
+            } 
         });
         
 
