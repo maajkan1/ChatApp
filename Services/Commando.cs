@@ -14,7 +14,6 @@ public class Commando
             var leaveChannel = input.Substring(7).Trim();
             await SocketManager.ChannelDisconnect(leaveChannel, user);
             SocketManager.CurrentChannel = null;
-            Console.Clear();
             return;
         }
         
@@ -27,7 +26,6 @@ public class Commando
             }
             
             SocketManager.CurrentChannel = $"{user.Username}";
-            Console.Clear();
             await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
             return;
         }
@@ -43,7 +41,6 @@ public class Commando
             var joinChannel = input.Substring(6).Trim();
             await SocketManager.ChannelConnect(joinChannel, user);
             SocketManager.CurrentChannel = joinChannel;
-            Console.Clear();
             await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         }
 
@@ -57,7 +54,8 @@ public class Commando
             var numberOfMessages = ConsoleUtils.ReadInt();
 
             var result = MessageFromUser.GetMessageHistoryByChannel(numberOfMessages, channel);
-            Console.Clear();
+            
+
             Console.WriteLine($"=====HISTORY IN ROOM: {channel}========");
             if (result.Count == 0)
             {

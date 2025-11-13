@@ -12,7 +12,7 @@ public class SocketManager
     {
         _client = new SocketIO("wss://api.leetcode.se", new SocketIOOptions
         {
-            Path = "/sys25d"
+            Path = Path
         });
         
         _client.On(user.Username, async response =>
@@ -28,14 +28,12 @@ public class SocketManager
             else
             {
                 var receivedMessageInChat = response.GetValue<UserMessage>();
-
-            receivedMessageInChat.ChannelName = user.Username;
-            MessageFromUser.Messages.Add(receivedMessageInChat);
-            await DisplayMessages(CurrentChannel);
+                receivedMessageInChat.ChannelName = user.Username;
+                MessageFromUser.Messages.Add(receivedMessageInChat);
+                await DisplayMessages(CurrentChannel);
             } 
         });
         
-
         _client.OnConnected += (sender, args) =>
         {
             Console.WriteLine("Connected to server");
@@ -49,7 +47,6 @@ public class SocketManager
         };
         
         await  _client.ConnectAsync();
-
         await Task.Delay(200);
     }
     public static async Task Send(string currentChannel, UserMessage message)
@@ -61,10 +58,8 @@ public class SocketManager
 
     public static async Task ChannelConnect(string channelName, User user)
     {
-        
         _client.On($"{channelName}.systemevents", async response =>
         {
-
             var userJoined = response.GetValue<UserEvents>();
             Console.WriteLine($"{userJoined.Timestamp:HH:mm} {userJoined.Username}: {userJoined.Status}");
             Thread.Sleep(5000);
@@ -78,12 +73,13 @@ public class SocketManager
             MessageFromUser.Messages.Add(receivedMessage);
             await DisplayMessages(channelName);
         });
+        
         await _client.EmitAsync($"{channelName}.systemevents", new UserEvents
         {
             Status = "Joined",
             Timestamp = DateTime.Now,
             Username = $"{user.Username}"
-        } );
+        });
     }
     
     public static async Task ChannelDisconnect(string channelName, User user)
@@ -93,12 +89,14 @@ public class SocketManager
             Console.WriteLine("The socket client is not connected.");
             return;
         }
+        
         await _client.EmitAsync($"{channelName}.systemevents", new UserEvents
         {
             Status = $"Disconnected",
             Timestamp = DateTime.Now,
             Username = $"{user.Username}"
-        } );
+        });
+        
         _client.Off($"{channelName}.systemevents");
         _client.Off(channelName);
         Console.WriteLine($"You disconnected from {channelName}...");
