@@ -56,6 +56,11 @@ public class Commando
         
         if (input.StartsWith("/dm "))
         {
+            if (SocketManager.CurrentChannel != null)
+            {
+                Console.WriteLine("You need to leave a channel before DMing someone.");
+                return;
+            }
             var whisperUser = input.Substring(4).Trim();
             string[] split = whisperUser.Split(' ', 2);
             var userS = split[0];
