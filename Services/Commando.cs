@@ -20,6 +20,10 @@ public class Commando
 
         if (input.StartsWith("/join "))
         {
+            if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
+            {
+                Console.WriteLine($"Leave {SocketManager.CurrentChannel} before you join {user.Username} channel.");
+            }
             var joinChannel = input.Substring(6).Trim();
             await SocketManager.ChannelConnect(joinChannel, user);
             SocketManager.CurrentChannel = joinChannel;
@@ -69,6 +73,7 @@ public class Commando
             await SocketManager.ChannelConnect(userS, user);
             var message = new UserMessage(messageS, user, SocketManager.CurrentChannel);
             await SocketManager.Send(userS, message);
+            await SocketManager.DisplayMessages(userS);
         }
     }
 }

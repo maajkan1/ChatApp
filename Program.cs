@@ -20,7 +20,6 @@ class Program
         Console.CursorTop++;
         JsonHandler.LoadHistory();
         Console.Write("Enter your name: ");
-        // var nameInput = Console.ReadLine();
         var newUser = new User(ConsoleUtils.ReadString());
         
         Console.Write("Enter channel you wanna join: ");
@@ -32,11 +31,11 @@ class Program
         
         while (User.IsRunning)
         {
+            var input = ConsoleUtils.ReadString();
             if (SocketManager.CurrentChannel == null)
             {
                 Console.WriteLine("Type /join channelName to chat");
             }
-            var input = ConsoleUtils.ReadString();
             if (input.StartsWith('/'))
             {
                await Commando.UserCommands(input, newUser);
