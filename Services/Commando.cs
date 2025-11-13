@@ -17,13 +17,29 @@ public class Commando
             Console.Clear();
             return;
         }
-
+        
+        if (input.StartsWith($"/join {user.Username}"))
+        {
+            if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
+            {
+                Console.WriteLine($"Leave {SocketManager.CurrentChannel} before you join {user.Username} channel.");
+                return;
+            }
+            
+            SocketManager.CurrentChannel = $"{user.Username}";
+            Console.Clear();
+            await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
+            return;
+        }
+        
         if (input.StartsWith("/join "))
         {
             if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
             {
                 Console.WriteLine($"Leave {SocketManager.CurrentChannel} before you join {user.Username} channel.");
+                return;
             }
+            
             var joinChannel = input.Substring(6).Trim();
             await SocketManager.ChannelConnect(joinChannel, user);
             SocketManager.CurrentChannel = joinChannel;
