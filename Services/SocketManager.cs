@@ -63,6 +63,7 @@ public class SocketManager
     {
         _client.On($"{channelName}.systemevents", async response =>
         {
+            /* Om usern inte är i sin egen channel just nu, så ska denna inte komma upp*/
             var userJoined = response.GetValue<UserEvents>();
             Console.WriteLine($"{userJoined.Timestamp:HH:mm} {userJoined.Username}: {userJoined.Status}");
             Thread.Sleep(5000);

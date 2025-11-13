@@ -27,18 +27,6 @@ public class Commando
             await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         }
 
-        if (input.StartsWith("/help"))
-        {
-            Console.Write($"Press any key to continue");
-            Console.SetCursorPosition(25, Console.CursorTop);
-            Console.ReadKey();
-            Console.Clear();
-            if (SocketManager.CurrentChannel != null)
-            {
-                await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
-            }
-        }
-
         if (input.StartsWith("/history"))
         {
             Console.Clear();
