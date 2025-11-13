@@ -91,6 +91,8 @@ public class SocketManager
         Console.Clear();
         Console.WriteLine($"╔{border}╗");
         Console.WriteLine($"║{($" Channel: {channelName}").PadRight(width)}║");
+        Console.WriteLine($"║{(" Commands: /join <channel> ║ /leave <channel> ║ /history ║ /dm <user> <text> ║ /exit ")
+            .PadRight(width)}║");
         Console.WriteLine($"╠{border}╣");
         
         var filteredMessages = MessageFromUser.Messages
