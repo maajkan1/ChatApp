@@ -31,11 +31,11 @@ class Program
         
         while (User.IsRunning)
         {
-            var input = ConsoleUtils.ReadString();
             if (SocketManager.CurrentChannel == null)
             {
-                Console.WriteLine("Type /join channelName to chat");
+                SocketManager.DisplayMessages("Start Menu");
             }
+            var input = ConsoleUtils.ReadString();
             if (input.StartsWith('/'))
             {
                await Commando.UserCommands(input, newUser);
@@ -44,7 +44,7 @@ class Program
             if (!input.StartsWith('/') && SocketManager.CurrentChannel == null)
             {
                 Console.Clear();
-                Console.WriteLine("Type /help for more commands.");
+                SocketManager.DisplayMessages("Start Menu");
                 Console.WriteLine("Press any key to continue");
                 Console.ReadKey();
                 continue;
