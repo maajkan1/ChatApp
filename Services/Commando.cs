@@ -17,26 +17,34 @@ public class Commando
             Console.Clear();
             return;
         }
-
+        
+        if (input.StartsWith($"/join {user.Username}"))
+        {
+            if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
+            {
+                Console.WriteLine($"Leave {SocketManager.CurrentChannel} before you join {user.Username} channel.");
+                return;
+            }
+            
+            SocketManager.CurrentChannel = $"{user.Username}";
+            Console.Clear();
+            await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
+            return;
+        }
+        
         if (input.StartsWith("/join "))
         {
+            if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
+            {
+                Console.WriteLine($"Leave {SocketManager.CurrentChannel} before you join {user.Username} channel.");
+                return;
+            }
+            
             var joinChannel = input.Substring(6).Trim();
             await SocketManager.ChannelConnect(joinChannel, user);
             SocketManager.CurrentChannel = joinChannel;
             Console.Clear();
             await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
-        }
-
-        if (input.StartsWith("/help"))
-        {
-            Console.Write($"Press any key to continue");
-            Console.SetCursorPosition(25, Console.CursorTop);
-            Console.ReadKey();
-            Console.Clear();
-            if (SocketManager.CurrentChannel != null)
-            {
-                await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
-            }
         }
 
         if (input.StartsWith("/history"))
@@ -64,6 +72,24 @@ public class Commando
             JsonHandler.SaveHistory();
             await SocketManager.ShutDown(user);
             User.IsRunning = false;
+        }
+        
+        if (input.StartsWith("/dm "))
+        {
+            if (SocketManager.CurrentChannel != null)
+            {
+                Console.WriteLine("You need to leave a channel before DMing someone.");
+                return;
+            }
+            var whisperUser = input.Substring(4).Trim();
+            string[] split = whisperUser.Split(' ', 2);
+            var userS = split[0];
+            var messageS  = split[1];
+            
+            await SocketManager.ChannelConnect(userS, user);
+            var message = new UserMessage(messageS, user, SocketManager.CurrentChannel);
+            await SocketManager.Send(userS, message);
+            await SocketManager.DisplayMessages(userS);
         }
     }
 }
