@@ -49,7 +49,6 @@ class Program
                 Console.ReadKey();
                 continue;
             }
-            
             if (SocketManager.CurrentChannel != null)
             {
                 var message = new UserMessage(input, newUser, SocketManager.CurrentChannel);
