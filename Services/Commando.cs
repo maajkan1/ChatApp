@@ -17,19 +17,6 @@ public class Commando
             return;
         }
         
-        if (input.StartsWith($"/join {user.Username}"))
-        {
-            if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
-            {
-                Console.WriteLine($"Leave {SocketManager.CurrentChannel} before you join {user.Username} channel.");
-                return;
-            }
-            
-            SocketManager.CurrentChannel = $"{user.Username}";
-            await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
-            return;
-        }
-        
         if (input.StartsWith("/join "))
         {
             if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
@@ -88,6 +75,46 @@ public class Commando
             var message = new UserMessage(messageS, user, SocketManager.CurrentChannel);
             await SocketManager.Send(userS, message);
             await SocketManager.DisplayMessages(userS);
+        }
+    }
+
+    public static async Task DirectMessages(string input, User user)
+    {
+        if (input.StartsWith($"/join {user.Username}"))
+        {
+            if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
+            {
+                Console.WriteLine($"Leave {SocketManager.CurrentChannel} before you join {user.Username} channel.");
+                return;
+            }
+            
+            SocketManager.CurrentChannel = $"{user.Username}";
+            await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
+            return;
+        }
+        
+        if (input.StartsWith("/dm "))
+        {
+            if (SocketManager.CurrentChannel != null)
+            {
+                Console.WriteLine("You need to leave a channel before DMing someone.");
+                return;
+            }
+            var whisperUser = input.Substring(4).Trim();
+            string[] split = whisperUser.Split(' ', 2);
+            var userS = split[0];
+            var messageS  = split[1];
+            
+            await SocketManager.ChannelConnect(userS, user);
+            var message = new UserMessage(messageS, user, SocketManager.CurrentChannel);
+            await SocketManager.Send(userS, message);
+            await SocketManager.DisplayMessages(userS);
+        }
+        
+        if (input.StartsWith($"/leave ${user.Username}"))
+        {
+            JsonHandler.SaveHistory();
+            SocketManager.CurrentChannel = null;
         }
     }
 }
