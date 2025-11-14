@@ -8,7 +8,7 @@ public class Commando
     public static async Task UserCommands(string input, User user)
     {
 
-        if (input.StartsWith("/leave "))
+        if (input.StartsWith("/leave ") && !input.StartsWith($"/leave {user.Username}"))
         {
             JsonHandler.SaveHistory();
             var leaveChannel = input.Substring(7).Trim();
