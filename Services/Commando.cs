@@ -8,7 +8,7 @@ public class Commando
     public static async Task UserCommands(string input, User user)
     {
 
-        if (input.StartsWith("/leave "))
+        if (input.StartsWith("/leave ") && !input.StartsWith($"/leave {user.Username}"))
         {
             JsonHandler.SaveHistory();
             var leaveChannel = input.Substring(7).Trim();
@@ -17,20 +17,7 @@ public class Commando
             return;
         }
         
-        if (input.StartsWith($"/join {user.Username}"))
-        {
-            if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
-            {
-                Console.WriteLine($"Leave {SocketManager.CurrentChannel} before you join {user.Username} channel.");
-                return;
-            }
-            
-            SocketManager.CurrentChannel = $"{user.Username}";
-            await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
-            return;
-        }
-        
-        if (input.StartsWith("/join "))
+        if (input.StartsWith("/join ") && !input.StartsWith($"/join {user.Username}"))
         {
             if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
             {
@@ -71,6 +58,22 @@ public class Commando
             await SocketManager.ShutDown(user);
             User.IsRunning = false;
         }
+    }
+
+    public static async Task DirectMessages(string input, User user)
+    {
+        if (input.StartsWith($"/join {user.Username}"))
+        {
+            if (SocketManager.CurrentChannel != null && input.StartsWith($"/join {user.Username}"))
+            {
+                Console.WriteLine($"Leave {SocketManager.CurrentChannel} before you join {user.Username} channel.");
+                return;
+            }
+            
+            SocketManager.CurrentChannel = $"{user.Username}";
+            await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
+            return;
+        }
         
         if (input.StartsWith("/dm "))
         {
@@ -85,9 +88,17 @@ public class Commando
             var messageS  = split[1];
             
             await SocketManager.ChannelConnect(userS, user);
+            SocketManager.CurrentChannel = userS;
             var message = new UserMessage(messageS, user, SocketManager.CurrentChannel);
             await SocketManager.Send(userS, message);
             await SocketManager.DisplayMessages(userS);
+        }
+        
+        if (input.StartsWith($"/leave ${user.Username}"))
+        {
+            JsonHandler.SaveHistory();
+            SocketManager.CurrentChannel = null;
+            await SocketManager.DisplayMessages(SocketManager.CurrentChannel);
         }
     }
 }
